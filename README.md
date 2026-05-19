@@ -1,46 +1,46 @@
-# Proyecto016 - Simple Note Taker
+# Proyecto016 - Dynamic Note Taker (Merged with Proyecto017)
 
 ## Description
-This project is a simple Android application designed to demonstrate basic file persistence using internal storage. It allows users to input text into an editor and save it to a local file named `notas.txt`. The saved content is automatically reloaded every time the application is opened.
+This project is an enhanced Android application that allows users to manage multiple text notes. It combines the core persistence logic of Proyecto016 with the dynamic file management features of Proyecto017. Users can save and retrieve notes by assigning them a specific name or date.
 
 ## Features
-- **File Persistence**: Uses `openFileInput` and `openFileOutput` for internal storage management.
-- **Automatic Loading**: Reads and displays saved notes upon application startup.
-- **Modernized Infrastructure**: Updated to support the latest Android development tools.
+- **Dynamic File Management**: Save multiple different notes by specifying a filename or date.
+- **Search & Recovery**: Retrieve previously saved notes by entering their name/date.
+- **Internal Storage**: Uses private internal storage for secure data persistence.
+- **Modernized Infrastructure**: Fully updated to support modern Android versions and build tools.
 
-## Project Update Report
-The project was originally based on an older architecture (circa 2021) and was non-functional in modern environments. I have performed a complete modernization of the build system and manifest configuration.
+## Project Update & Merger Report
+This repository now contains a merged version of Proyecto016 and Proyecto017, modernized to work with contemporary Android standards.
 
 ### Issues Fixed
-The following issues were identified and resolved to make the project buildable and compatible with current standards:
+The following technical hurdles were overcome during the modernization and merger:
 
 1.  **Gradle & Java Incompatibility**:
-    - *Original Problem*: The project used Gradle 6.5, which is incompatible with Java 21 (major version 65).
-    - *Resolution*: Upgraded Gradle to **8.5** and the Android Gradle Plugin (AGP) to **8.2.2**.
+    - *Original Problem*: The projects used Gradle 6.5, which is incompatible with Java 21.
+    - *Resolution*: Upgraded Gradle to **8.5** and AGP to **8.2.2**.
 
-2.  **Namespace Requirement**:
-    - *Original Problem*: Newer AGP versions require a `namespace` declaration in the `build.gradle` file rather than relying solely on the `package` attribute in the Manifest.
-    - *Resolution*: Added `namespace 'com.tutorialesprogramacionya.proyecto016'` to the app-level `build.gradle`.
+2.  **Namespace & Package Migration**:
+    - *Original Problem*: Namespace was missing from `build.gradle`, causing errors in modern AGP.
+    - *Resolution*: Defined `namespace 'com.tutorialesprogramacionya.proyecto016'` and removed legacy `package` attributes.
 
-3.  **Missing `android:exported` Attribute**:
-    - *Original Problem*: Apps targeting Android 12 (API level 31) and higher must explicitly specify `android:exported` for any component (like `<activity>`) that uses an `<intent-filter>`.
-    - *Resolution*: Added `android:exported="true"` to the `MainActivity` in `AndroidManifest.xml`.
+3.  **Android 12+ Compatibility**:
+    - *Original Problem*: Missing `android:exported` attribute for the launcher activity.
+    - *Resolution*: Added `android:exported="true"` to `MainActivity` in the Manifest.
 
-4.  **Outdated SDK Versions**:
-    - *Original Problem*: The project targeted API 30, which is below current Google Play requirements and modern testing standards.
-    - *Resolution*: Updated `compileSdk` and `targetSdk` to **34**.
+4.  **Functional Merger (016 + 017)**:
+    - *Original Problem*: Proyecto016 only supported a single hardcoded file (`notas.txt`).
+    - *Resolution*: Integrated the logic from Proyecto017, allowing the user to specify a filename in `et1`. Added the `recuperar` button and functionality to browse existing files.
 
-5.  **Repository Maintenance**:
-    - *Original Problem*: The project relied on `jcenter()`, which is deprecated and often unreliable.
-    - *Resolution*: Replaced `jcenter()` with `mavenCentral()` in the build scripts.
+### Technical Improvements
+- **SDK Update**: Target and Compile SDKs updated to **34**.
+- **UI Enhancement**: Adopted a flexible layout that supports entering a filename/date (`et1`) and the note content (`et2`).
+- **Dependency Refresh**: Switched to `mavenCentral()` and updated `androidx` libraries.
 
 ## Requirements
 - **Android Studio**: Jellyfish | 2023.3.1 or newer.
 - **JDK**: 17 or 21.
-- **Gradle**: 8.5 (configured via wrapper).
+- **Gradle**: 8.5.
 
 ## Usage
-1. Type your notes in the provided text field.
-2. Tap the "Grabar" (Save) button.
-3. The application will save the data and close.
-4. Re-open the app to see your saved notes.
+1. **To Save**: Enter a name or date (e.g., `2023-10-27`) in the top field, write your note in the yellow area, and tap **Grabar**.
+2. **To Load**: Enter the name/date of a previously saved note and tap **Recuperar**.
