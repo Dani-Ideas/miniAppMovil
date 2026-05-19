@@ -1,46 +1,37 @@
-# Proyecto016 - Dynamic Note Taker (Merged with Proyecto017)
+# Proyecto016 - Multi-Storage Android Demo (Merged 016-019)
 
 ## Description
-This project is an enhanced Android application that allows users to manage multiple text notes. It combines the core persistence logic of Proyecto016 with the dynamic file management features of Proyecto017. Users can save and retrieve notes by assigning them a specific name or date.
+This project is a comprehensive demonstration of data persistence in Android. It has been modernized and merged from four distinct tutorials to provide a single interface for managing different types of data storage.
 
 ## Features
-- **Dynamic File Management**: Save multiple different notes by specifying a filename or date.
-- **Search & Recovery**: Retrieve previously saved notes by entering their name/date.
-- **Internal Storage**: Uses private internal storage for secure data persistence.
-- **Modernized Infrastructure**: Fully updated to support modern Android versions and build tools.
 
-## Project Update & Merger Report
-This repository now contains a merged version of Proyecto016 and Proyecto017, modernized to work with contemporary Android standards.
+### 1. File Management (Internal & SD Card)
+- **Automatic Loading**: On startup, the app automatically loads `notas.txt` from internal storage.
+- **Dynamic Files**: Save and retrieve multiple files using custom names or dates.
+- **SD Card Support**: Use the "Usar Tarjeta SD" checkbox to switch between internal and external storage for your text files.
+- **Path Handling**: Automatically replaces `/` with `-` to ensure valid filenames.
 
-### Issues Fixed
-The following technical hurdles were overcome during the modernization and merger:
+### 2. SQLite Database (Articles Management)
+- **Relational Storage**: Manage an inventory of articles in a local SQLite database named `administracion`.
+- **Operations**:
+    - **Alta**: Create new article records.
+    - **Consulta**: Search by Code or Description.
+    - **Baja**: Delete articles by their code.
+    - **Modificar**: Update description and price for existing codes.
 
-1.  **Gradle & Java Incompatibility**:
-    - *Original Problem*: The projects used Gradle 6.5, which is incompatible with Java 21.
-    - *Resolution*: Upgraded Gradle to **8.5** and AGP to **8.2.2**.
+## Modernization Report
+The project has been upgraded from a legacy 2021 structure:
+- **Gradle**: 8.5
+- **AGP**: 8.2.2
+- **Java**: 21
+- **Target SDK**: 34
+- **Permissions**: Correctly configured for `WRITE_EXTERNAL_STORAGE` and Android 12+ activity exporting.
 
-2.  **Namespace & Package Migration**:
-    - *Original Problem*: Namespace was missing from `build.gradle`, causing errors in modern AGP.
-    - *Resolution*: Defined `namespace 'com.tutorialesprogramacionya.proyecto016'` and removed legacy `package` attributes.
-
-3.  **Android 12+ Compatibility**:
-    - *Original Problem*: Missing `android:exported` attribute for the launcher activity.
-    - *Resolution*: Added `android:exported="true"` to `MainActivity` in the Manifest.
-
-4.  **Functional Merger (016 + 017)**:
-    - *Original Problem*: Proyecto016 only supported a single hardcoded file (`notas.txt`).
-    - *Resolution*: Integrated the logic from Proyecto017, allowing the user to specify a filename in `et1`. Added the `recuperar` button and functionality to browse existing files.
-
-### Technical Improvements
-- **SDK Update**: Target and Compile SDKs updated to **34**.
-- **UI Enhancement**: Adopted a flexible layout that supports entering a filename/date (`et1`) and the note content (`et2`).
-- **Dependency Refresh**: Switched to `mavenCentral()` and updated `androidx` libraries.
+## UI Mapping
+- **Field 1 (et1)**: Filename (for Files) / Code (for Articles).
+- **Field 2 (et2)**: Content (for Files) / Description (for Articles).
+- **Field 3 (et3)**: Price (exclusive for Articles).
 
 ## Requirements
-- **Android Studio**: Jellyfish | 2023.3.1 or newer.
-- **JDK**: 17 or 21.
-- **Gradle**: 8.5.
-
-## Usage
-1. **To Save**: Enter a name or date (e.g., `2023-10-27`) in the top field, write your note in the yellow area, and tap **Grabar**.
-2. **To Load**: Enter the name/date of a previously saved note and tap **Recuperar**.
+- Android Studio Jellyfish or newer.
+- JDK 17/21.

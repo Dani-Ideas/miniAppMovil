@@ -3,6 +3,9 @@ package com.tutorialesprogramacionya.proyecto016;
 import androidx.appcompat.app.AppCompatActivity;
 
 import android.app.Activity;
+import android.content.ContentValues;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.CheckBox;
@@ -18,7 +21,7 @@ import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 
 public class MainActivity extends AppCompatActivity {
-    private EditText et1, et2;
+    private EditText et1, et2, et3;
     private CheckBox cb1;
 
     @Override
@@ -28,9 +31,10 @@ public class MainActivity extends AppCompatActivity {
 
         et1 = findViewById(R.id.et1);
         et2 = findViewById(R.id.et2);
+        et3 = findViewById(R.id.et3);
         cb1 = findViewById(R.id.cb_sd);
 
-        // Lógica del Proyecto 016: Verificar si existe "notas.txt" internamente al iniciar
+        // Proyecto 016: Carga automática de 'notas.txt' al iniciar
         String[] archivos = fileList();
         if (existe(archivos, "notas.txt")) {
             try {
@@ -47,6 +51,7 @@ public class MainActivity extends AppCompatActivity {
                 et1.setText("notas.txt");
                 et2.setText(todo.toString());
             } catch (IOException e) {
+                // Error de lectura silencioso
             }
         }
     }
@@ -58,100 +63,198 @@ public class MainActivity extends AppCompatActivity {
         return false;
     }
 
-    public void grabar(View v) {
-        String nomarchivo = et1.getText().toString();
-        if (nomarchivo.isEmpty()) {
-            Toast.makeText(this, "Ingrese un nombre de archivo", Toast.LENGTH_SHORT).show();
+    // --- MÉTODOS DE BASE DE DATOS (Proyecto 019) ---
+
+    public void alta(View v) {
+        AdminSQLiteOpenHelper admin = new AdminSQLiteOpenHelper(this, "administracion", null, 1);
+        SQLiteDatabase bd = admin.getWritableDatabase();
+        String cod = et1.getText().toString();
+        String descri = et2.getText().toString();
+        String pre = et3.getText().toString();
+        
+        if (cod.isEmpty()) {
+            Toast.makeText(this, "Ingrese el código", Toast.LENGTH_SHORT).show();
+            bd.close();
             return;
         }
-        nomarchivo = nomarchivo.replace('/', '-');
-        String contenido = et2.getText().toString();
 
-        if (cb1.isChecked()) {
-            // Lógica del Proyecto 018: Grabar en Tarjeta SD (Almacenamiento Externo)
-            try {
+        ContentValues registro = new ContentValues();
+        registro.put("codigo", cod);
+        registro.put("descripcion", descri);
+        registro.put("precio", pre);
+        
+        bd.insert("articulos", null, registro);
+        bd.close();
+        
+        et1.setText("");
+        et2.setText("");
+        et3.setText("");
+        Toast.makeText(this, "Se cargaron los datos del artículo", Toast.LENGTH_SHORT).show();
+    }
+
+    public void consultaporcodigo(View v) {
+        AdminSQLiteOpenHelper admin = new AdminSQLiteOpenHelper(this, "administracion", null, 1);
+        SQLiteDatabase bd = admin.getWritableDatabase();
+        String cod = et1.getText().toString();
+        
+        if (cod.isEmpty()) {
+            Toast.makeText(this, "Debe ingresar el código", Toast.LENGTH_SHORT).show();
+            bd.close();
+            return;
+        }
+
+        Cursor fila = bd.rawQuery("select descripcion,precio from articulos where codigo=" + cod, null);
+        if (fila.moveToFirst()) {
+            et2.setText(fila.getString(0));
+            et3.setText(fila.getString(1));
+        } else {
+            Toast.makeText(this, "No existe un artículo con dicho código", Toast.LENGTH_SHORT).show();
+        }
+        bd.close();
+    }
+
+    public void consultapordescripcion(View v) {
+        AdminSQLiteOpenHelper admin = new AdminSQLiteOpenHelper(this, "administracion", null, 1);
+        SQLiteDatabase bd = admin.getWritableDatabase();
+        String descri = et2.getText().toString();
+        
+        if (descri.isEmpty()) {
+            Toast.makeText(this, "Debe ingresar la descripción", Toast.LENGTH_SHORT).show();
+            bd.close();
+            return;
+        }
+
+        Cursor fila = bd.rawQuery("select codigo,precio from articulos where descripcion='" + descri + "'", null);
+        if (fila.moveToFirst()) {
+            et1.setText(fila.getString(0));
+            et3.setText(fila.getString(1));
+        } else {
+            Toast.makeText(this, "No existe un artículo con dicha descripción", Toast.LENGTH_SHORT).show();
+        }
+        bd.close();
+    }
+
+    public void bajaporcodigo(View v) {
+        AdminSQLiteOpenHelper admin = new AdminSQLiteOpenHelper(this, "administracion", null, 1);
+        SQLiteDatabase bd = admin.getWritableDatabase();
+        String cod = et1.getText().toString();
+        
+        if (cod.isEmpty()) {
+            Toast.makeText(this, "Debe ingresar el código", Toast.LENGTH_SHORT).show();
+            bd.close();
+            return;
+        }
+
+        int cant = bd.delete("articulos", "codigo=" + cod, null);
+        bd.close();
+        
+        et1.setText("");
+        et2.setText("");
+        et3.setText("");
+        if (cant == 1) {
+            Toast.makeText(this, "Se borró el artículo con dicho código", Toast.LENGTH_SHORT).show();
+        } else {
+            Toast.makeText(this, "No existe un artículo con dicho código", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    public void modificacion(View v) {
+        AdminSQLiteOpenHelper admin = new AdminSQLiteOpenHelper(this, "administracion", null, 1);
+        SQLiteDatabase bd = admin.getWritableDatabase();
+        String cod = et1.getText().toString();
+        String descri = et2.getText().toString();
+        String pre = et3.getText().toString();
+        
+        if (cod.isEmpty()) {
+            Toast.makeText(this, "Ingrese el código", Toast.LENGTH_SHORT).show();
+            bd.close();
+            return;
+        }
+
+        ContentValues registro = new ContentValues();
+        registro.put("codigo", cod);
+        registro.put("descripcion", descri);
+        registro.put("precio", pre);
+        
+        int cant = bd.update("articulos", registro, "codigo=" + cod, null);
+        bd.close();
+        
+        if (cant == 1) {
+            Toast.makeText(this, "Se modificaron los datos", Toast.LENGTH_SHORT).show();
+        } else {
+            Toast.makeText(this, "No existe un artículo con el código ingresado", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    // --- MÉTODOS DE ARCHIVOS (Proyectos 016, 017, 018) ---
+
+    public void grabar(View v) {
+        String nomarchivo = et1.getText().toString().replace('/', '-');
+        String contenido = et2.getText().toString();
+        
+        if (nomarchivo.isEmpty()) {
+            Toast.makeText(this, "Ingrese nombre de archivo", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        try {
+            if (cb1.isChecked()) {
                 File file = new File(getExternalFilesDir(null), nomarchivo);
                 OutputStreamWriter osw = new OutputStreamWriter(new FileOutputStream(file));
                 osw.write(contenido);
                 osw.flush();
                 osw.close();
                 Toast.makeText(this, "Grabado en SD correctamente", Toast.LENGTH_SHORT).show();
-                et1.setText("");
-                et2.setText("");
-            } catch (IOException ioe) {
-                Toast.makeText(this, "No se pudo grabar en SD", Toast.LENGTH_SHORT).show();
-            }
-        } else {
-            // Lógica del Proyecto 016/017: Grabar en Memoria Interna
-            try {
-                OutputStreamWriter archivo = new OutputStreamWriter(openFileOutput(
-                        nomarchivo, Activity.MODE_PRIVATE));
+            } else {
+                OutputStreamWriter archivo = new OutputStreamWriter(openFileOutput(nomarchivo, Activity.MODE_PRIVATE));
                 archivo.write(contenido);
                 archivo.flush();
                 archivo.close();
                 Toast.makeText(this, "Grabado internamente correctamente", Toast.LENGTH_SHORT).show();
-                et1.setText("");
-                et2.setText("");
-            } catch (IOException e) {
-                Toast.makeText(this, "Error al grabar internamente", Toast.LENGTH_SHORT).show();
             }
+        } catch (IOException e) {
+            Toast.makeText(this, "Error al grabar", Toast.LENGTH_SHORT).show();
         }
     }
 
     public void recuperar(View v) {
-        String nomarchivo = et1.getText().toString();
-        if (nomarchivo.isEmpty()) {
-            Toast.makeText(this, "Ingrese el nombre a recuperar", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        nomarchivo = nomarchivo.replace('/', '-');
+        String nomarchivo = et1.getText().toString().replace('/', '-');
+        if (nomarchivo.isEmpty()) return;
 
-        if (cb1.isChecked()) {
-            // Lógica del Proyecto 018: Recuperar de Tarjeta SD
-            File file = new File(getExternalFilesDir(null), nomarchivo);
-            if (file.exists()) {
-                try {
+        try {
+            if (cb1.isChecked()) {
+                File file = new File(getExternalFilesDir(null), nomarchivo);
+                if (file.exists()) {
                     FileInputStream fIn = new FileInputStream(file);
-                    InputStreamReader archivo = new InputStreamReader(fIn);
-                    BufferedReader br = new BufferedReader(archivo);
-                    String linea = br.readLine();
-                    StringBuilder todo = new StringBuilder();
-                    while (linea != null) {
-                        todo.append(linea).append("\n");
-                        linea = br.readLine();
-                    }
-                    br.close();
-                    archivo.close();
-                    et2.setText(todo.toString());
-                } catch (IOException e) {
-                    Toast.makeText(this, "No se pudo leer de SD", Toast.LENGTH_SHORT).show();
+                    leerStream(fIn);
+                } else {
+                    Toast.makeText(this, "No existe en SD", Toast.LENGTH_SHORT).show();
                 }
             } else {
-                Toast.makeText(this, "No existe el archivo en SD", Toast.LENGTH_SHORT).show();
-            }
-        } else {
-            // Lógica del Proyecto 016/017: Recuperar de Memoria Interna
-            String[] archivos = fileList();
-            if (existe(archivos, nomarchivo)) {
-                try {
-                    InputStreamReader archivo = new InputStreamReader(openFileInput(nomarchivo));
-                    BufferedReader br = new BufferedReader(archivo);
-                    String linea = br.readLine();
-                    StringBuilder todo = new StringBuilder();
-                    while (linea != null) {
-                        todo.append(linea).append("\n");
-                        linea = br.readLine();
-                    }
-                    br.close();
-                    archivo.close();
-                    et2.setText(todo.toString());
-                } catch (IOException e) {
-                    Toast.makeText(this, "Error al leer internamente", Toast.LENGTH_SHORT).show();
+                String[] archivos = fileList();
+                if (existe(archivos, nomarchivo)) {
+                    FileInputStream fIn = openFileInput(nomarchivo);
+                    leerStream(fIn);
+                } else {
+                    Toast.makeText(this, "No existe internamente", Toast.LENGTH_SHORT).show();
                 }
-            } else {
-                Toast.makeText(this, "No hay datos grabados internamente", Toast.LENGTH_LONG).show();
-                et2.setText("");
             }
+        } catch (IOException e) {
+            Toast.makeText(this, "Error al leer", Toast.LENGTH_SHORT).show();
         }
+    }
+
+    private void leerStream(FileInputStream fIn) throws IOException {
+        InputStreamReader archivo = new InputStreamReader(fIn);
+        BufferedReader br = new BufferedReader(archivo);
+        String linea = br.readLine();
+        StringBuilder todo = new StringBuilder();
+        while (linea != null) {
+            todo.append(linea).append("\n");
+            linea = br.readLine();
+        }
+        br.close();
+        archivo.close();
+        et2.setText(todo.toString());
     }
 }
